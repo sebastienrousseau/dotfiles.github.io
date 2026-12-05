@@ -170,11 +170,13 @@ FEED_BLOCKS = {"atom.xml": r"\s*<entry>.*?</entry>", "rss.xml": r"\s*<item>.*?</
 
 
 def move_404(out: Path) -> None:
-    """Serve the not-found page as GitHub Pages expects it: /404.html.
+    """Publish the not-found page as /404.html.
 
     ssg writes content/404.md to /404/index.html, a URL that answers 200
-    (a soft 404 to a crawler) while Pages falls back to its own page for a
-    missing path. The page is marked noindex and names /404.html as its URL.
+    (a soft 404 to a crawler). Workers static assets serve /404.html for
+    every missing path (not_found_handling: 404-page in worker/wrangler.jsonc)
+    and worker/not-found.js gives /404 itself a 404 status. The page is
+    marked noindex and names /404.html as its URL.
     """
     page = out / "404" / "index.html"
     text = page.read_text(encoding="utf-8").replace(NOT_FOUND, SITE_URL + "404.html")
@@ -267,10 +269,15 @@ def write_config(work: Path) -> Path:
 
 def finish(out: Path) -> list[str]:
     """Post-process ssg's output in place and return what the checks find."""
-    for extra in ("favicon.ico", "CNAME"):
-        src = ROOT / "_layouts" / extra if extra == "favicon.ico" else ROOT / extra
-        if src.is_file():
-            shutil.copy2(src, out / extra)
+    shutil.copy2(ROOT / "_layouts" / "favicon.ico", out / "favicon.ico")
+    # Build-only files ssg leaves in its output, and the CNAME it writes
+    # (only GitHub Pages read it).
+    for extra in (".meta", ".ssg", ".ssg-cache", ".ssg-plugin-cache.json", "CNAME"):
+        path = out / extra
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
     search_engine_files(out)
     # ssg injects a code-highlighting sheet whose colours follow
     # prefers-color-scheme rather than Lucid's theme toggle; Lucid styles

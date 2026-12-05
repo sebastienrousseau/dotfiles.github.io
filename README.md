@@ -29,8 +29,12 @@ fails if a sitemap, feed or hreflang URL is not a page in the build.
 
 ## Deploy
 
-`.github/workflows/pages.yml` builds and validates every pull request and
-deploys `main` to GitHub Pages with a pinned, checksum-verified ssg.
+`.github/workflows/pages.yml` builds every push and pull request with a
+pinned, checksum-verified ssg, validates the HTML, and serves `_site/` from
+Cloudflare Workers static assets (`worker/wrangler.jsonc`): `main` deploys
+production on dotfiles.io, a pushed `feat/**` branch a workers.dev preview,
+and a pull request dry-runs both. A missing path gets `/404.html` with a
+404 status.
 
 ## Layout
 
@@ -39,7 +43,7 @@ deploys `main` to GitHub Pages with a pinned, checksum-verified ssg.
 | `content/` | Page sources: home, privacy, accessibility, 404 |
 | `_layouts/` | The Lucid theme shared with doc.dotfiles.io, plus this site's header and home layout |
 | `scripts/build-site.py` | Build and checks (Python standard library only) |
-| `CNAME` | The custom domain, `dotfiles.io` |
+| `worker/` | Workers config and the `/404` status handler |
 
 ## Licence
 

@@ -1,20 +1,23 @@
-name: Pages
+name: Site
 
 # Builds dotfiles.io with ssg and the Lucid theme shared with doc.dotfiles.io
 # (scripts/build-site.py: every internal link resolves and no page loads a
-# third-party origin), validates the HTML, and deploys to GitHub Pages
-# (custom domain: dotfiles.io). Pull requests build and validate only;
-# pushes to main also deploy. Pages is set to build_type=workflow, so this
-# is the only deploy path.
+# third-party origin), validates the HTML, and serves it from Cloudflare
+# Workers static assets (worker/wrangler.jsonc): main deploys production on
+# dotfiles.io, a pushed feat/** branch the workers.dev preview, and a pull
+# request dry-runs both.
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  WRANGLER_VERSION: "4.168.0"
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -32,8 +35,8 @@ jobs:
 
       - name: Install ssg (pinned release, SHA-256 verified)
         env:
-          SSG_VERSION: 0.0.72
-          SSG_SHA256: 948b9372c1e35735af1c8a5c5bb95ada6867df919c3302bbceaaa67e51453c6c
+          SSG_VERSION: 0.0.77
+          SSG_SHA256: 4e2633b0eb55bdfeac9f585e1b1f32a8f5d4b12fcf6eaaa36593982db5a55452
         run: |
           set -euo pipefail
           asset="ssg-v${SSG_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
@@ -68,28 +71,55 @@ jobs:
       - name: Validate the HTML
         run: npx --yes html-validate@10 --config .htmlvalidate.json "_site/**/*.html"
 
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - name: Upload the built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ./_site
+          name: site
+          path: _site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
 
+  # A separate job, so the Cloudflare secrets are never in a job that runs
+  # the build or fetches the theme.
   deploy:
-    name: Deploy to Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    name: Deploy to Cloudflare Workers
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 10
     concurrency:
-      group: pages-deploy
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: _site
+
+      - name: Dry run (preview and production)
+        if: github.event_name == 'pull_request'
+        working-directory: worker
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=""
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=production
+
+      - name: Deploy preview (workers.dev)
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=""
+
+      - name: Deploy production (dotfiles.io)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=production

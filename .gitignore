@@ -9,3 +9,6 @@ Icon?
 .vscode/
 *~
 node_modules/
+
+# Wrangler state (worker/wrangler.jsonc)
+.wrangler/
