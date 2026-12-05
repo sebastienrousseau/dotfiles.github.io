@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+// Serves dotfiles.io, which scripts/build-site.py builds into _site/, from
+// Cloudflare Workers static assets. The top level deploys a preview to
+// workers.dev only; the production environment takes over the apex. The
+// www host is redirected to the apex by a zone redirect rule.
+{
+  "name": "dotfiles-site-preview",
+  "compatibility_date": "2026-11-30",
+  "main": "not-found.js",
+  "assets": {
+    "directory": "../_site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/404", "/404/"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "dotfiles-site",
+      "workers_dev": false,
+      "routes": [{ "pattern": "dotfiles.io/*", "zone_name": "dotfiles.io" }]
+    }
+  }
+}
