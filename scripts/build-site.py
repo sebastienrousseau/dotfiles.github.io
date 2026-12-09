@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://dotfiles.io/"
-RELEASE = "v0.2.566"
+RELEASE = "v0.2.567"
 AUTHOR_URL = "https://sebastienrousseau.com/"
 COPYRIGHT_YEARS = f"© 2015–{date.today().year}"
 AUTHOR_NAME = "Sebastien Rousseau"
