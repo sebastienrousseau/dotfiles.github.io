@@ -2,7 +2,7 @@
 layout: index
 title: ".dotfiles — one configuration for every shell, signed and verifiable"
 description: "Chezmoi-managed dotfiles for macOS, Linux, WSL and PowerShell: one configuration across bash, zsh, fish and nushell, a dot CLI, light and dark themes, and releases you can verify."
-hero_tag: "v0.2.567"
+hero_tag: "v0.2.579"
 hero_tagline: "Apache-2.0 OR MIT"
 headline: "One configuration for every shell"
 lead: "Chezmoi-managed dotfiles for macOS, Linux and WSL, with PowerShell parity. The same aliases, prompt and tools across bash, zsh, fish and nushell, driven by one dot command and installed from releases you can verify."
@@ -16,11 +16,11 @@ cta_secondary: "Read the docs"
     <p class="band-lead">Everything is chezmoi-managed and switched by feature flags and profiles in one data file.</p>
     <ul class="cards">
       <li class="card"><h3 class="card-h">Four shells, one configuration</h3><p>Bash, zsh, fish and nushell share the same aliases, functions and prompt. Fish is the default login shell; switch with one setting.</p></li>
-      <li class="card"><h3 class="card-h">The dot command</h3><p>More than 100 commands for the whole lifecycle: <code>dot sync</code>, <code>dot doctor</code>, <code>dot health</code>, <code>dot heal</code>, <code>dot rollback</code>, <code>dot secrets</code> and more.</p></li>
-      <li class="card"><h3 class="card-h">Themes that follow the system</h3><p>114 palette families, each in light and dark. In auto mode the terminal, editor and prompt follow your operating system's appearance.</p></li>
-      <li class="card"><h3 class="card-h">Ready for AI coding tools</h3><p><code>dot ai tools</code> checks 19 terminal AI coding assistants in one view. Everything AI-related is opt-in, and telemetry is off by default.</p></li>
+      <li class="card"><h3 class="card-h">The dot command</h3><p>More than 180 commands for the whole lifecycle: <code>dot sync</code>, <code>dot doctor</code>, <code>dot doctor fix</code>, <code>dot doctor rollback</code>, <code>dot secret set</code> and more.</p></li>
+      <li class="card"><h3 class="card-h">Themes that follow the system</h3><p>148 palette families, each in light and dark. In auto mode the terminal, editor and prompt follow your operating system's appearance.</p></li>
+      <li class="card"><h3 class="card-h">Ready for AI coding tools</h3><p><code>dot ai list</code> shows the terminal AI coding assistants on the machine, and <code>dot ai install</code> adds more. Everything AI-related is opt-in, and telemetry is off by default.</p></li>
       <li class="card"><h3 class="card-h">Profiles and feature flags</h3><p>Pick <code>laptop</code>, <code>minimal</code> or <code>server</code>, then turn individual features on or off. The same repository suits a workstation and a headless box.</p></li>
-      <li class="card"><h3 class="card-h">Secrets kept out of the repository</h3><p><code>dot secrets</code> stores them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store, never in plain text in your dotfiles.</p></li>
+      <li class="card"><h3 class="card-h">Secrets kept out of the repository</h3><p><code>dot secret</code> stores them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store, never in plain text in your dotfiles.</p></li>
     </ul>
   </div>
 </section>
@@ -30,10 +30,10 @@ cta_secondary: "Read the docs"
     <h2 id="install-h" class="band-h">Install</h2>
     <p class="band-lead">Download the installer for the latest release, check it against its SHA-256, then run it. You need <code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p>
     <div class="snippet">
-      <p class="snippet-h" id="install-cap">Install v0.2.567</p>
+      <p class="snippet-h" id="install-cap">Install v0.2.579</p>
       <pre class="snippet-body" tabindex="0" role="group" aria-labelledby="install-cap"><code>r=https://github.com/sebastienrousseau/dotfiles/releases/download
-curl -fsSL -o install.sh "$r/v0.2.567/dotfiles-install-0.2.567.sh"
-sum=b2e9d6f4c29f6b4ee802f2c8cb808cd8c17cf51a915cb40b02a1d336d26e55aa
+curl -fsSL -o install.sh "$r/v0.2.579/dotfiles-install-0.2.579.sh"
+sum=3f9c45b3bf6763dedad95cbe740c4d4a89207394ceb01cfb5ff6f0d3fbd5df38
 echo "$sum  install.sh" | shasum -a 256 -c - &amp;&amp; bash install.sh
 dot doctor    &#35; then check the machine</code></pre>
     </div>
@@ -84,7 +84,7 @@ dot doctor    &#35; then check the machine</code></pre>
     <p class="band-lead">Every release ships the evidence to check it. The <a href="https://doc.dotfiles.io/security/VERIFY_RELEASE/">release verification guide</a> walks through each step.</p>
     <ul class="cards">
       <li class="card"><h3 class="card-h">Checksums</h3><p>The installer and every archive have a published SHA-256. The install command above refuses to run a file that does not match.</p></li>
-      <li class="card"><h3 class="card-h">Provenance and signatures</h3><p>The <code>dot</code> CLI archives carry SLSA provenance signed by the release workflow, and Sigstore bundles cover the installer and archives. Check provenance with <code>gh attestation verify dot-0.2.567.tar.gz --repo sebastienrousseau/dotfiles</code>.</p></li>
+      <li class="card"><h3 class="card-h">Provenance and signatures</h3><p>The <code>dot</code> CLI archives carry SLSA provenance signed by the release workflow, and Sigstore bundles cover the installer and archives. Check provenance with <code>gh attestation verify dot-0.2.579.tar.gz --repo sebastienrousseau/dotfiles</code>.</p></li>
       <li class="card"><h3 class="card-h">SBOMs and signed commits</h3><p>Each release attaches SPDX and CycloneDX software bills of materials. Commits are signed and carry a Developer Certificate of Origin sign-off; CI rejects a change without one.</p></li>
     </ul>
   </div>
@@ -101,11 +101,11 @@ dot doctor    &#35; then check the machine</code></pre>
       <h3>Does it work on Windows?</h3>
       <p>Through WSL2, and natively in PowerShell 7.5 or later, which has its own <code>dot</code> and aliases. It is also packaged for Scoop.</p>
       <h3>Where do secrets go?</h3>
-      <p>Outside the repository. <code>dot secrets</code> keeps them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store.</p>
+      <p>Outside the repository. <code>dot secret</code> keeps them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store.</p>
       <h3>Does it collect data?</h3>
       <p>No. Telemetry is disabled by default, and this website loads nothing from a third party.</p>
       <h3>How do I remove it?</h3>
-      <p><code>dot uninstall</code> removes what it installed, after asking you to confirm.</p>
+      <p><code>dot config uninstall</code> removes what it installed, after asking you to confirm.</p>
       <h3>What licence is it under?</h3>
       <p>Apache-2.0 or MIT, at your choice.</p>
     </div>
