@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # Copyright (c) 2015-2026 Sebastien Rousseau
-"""Build dotfiles.io with ssg and the Lucid theme shared with doc.dotfiles.io.
+"""Build dotfiles.io with ssg and its Opensource theme, as doc.dotfiles.io.
 
     python3 scripts/build-site.py [--out DIR] [--serve PORT]
 
 Every page in content/ gets the site-wide fields below merged into its
 front matter (a page's own value wins), ssg builds the result with the
-layouts in _layouts/ (Lucid, as on doc.dotfiles.io), and the output is
+theme in themes/ with our layouts/ over it, and the output is
 then checked: every internal link
 resolves, and no page references a third-party origin other than the
 project's own links. Standard library only; needs ssg on PATH (or SSG=).
@@ -19,6 +19,7 @@ import argparse
 import base64
 import functools
 import hashlib
+import html
 import http.server
 import json
 import os
@@ -39,42 +40,110 @@ AUTHOR_NAME = "Sebastien Rousseau"
 COPYRIGHT_HOLDER = f"{COPYRIGHT_YEARS} {AUTHOR_NAME}"
 COPYRIGHT_LICENCE = "Licensed under Apache-2.0 OR MIT."
 
+TAGLINE = "Dotfiles for macOS, Linux, WSL and PowerShell: signed, attested and in every shell."
+REPO = "github.com/sebastienrousseau/dotfiles"
+# The theme puts "/" before an address of a `slug_`; one that starts with "/"
+# itself names another site: "//doc.dotfiles.io/".
+DOCS = "/doc.dotfiles.io/"
+
 SITE = {
-    # The fields Lucid's layouts read, matching the doc.dotfiles.io build
-    # (tools/docs/build-manual-site.py in the dotfiles repository).
+    # The keys of the Opensource theme for its top bar and its footer.
     "name": ".dotfiles",
-    "author": "Sebastien Rousseau",
+    "brand_name": ".dotfiles",
+    "author": AUTHOR_NAME,
     "language": "en-GB",
-    "release": RELEASE,
-    "base_path": "/",
-    "root": "/",
+    "release_version": RELEASE,
     "locale_path": "/",
+    "site_path": "/",
     "site_url": SITE_URL,
     "form_origin": "",
-    "docs_url": "https://doc.dotfiles.io/",
-    "repo_url": "https://github.com/sebastienrousseau/dotfiles",
-    "nav_features": "Features",
-    "nav_install": "Install",
-    "nav_platforms": "Platforms",
-    "nav_docs": "Docs",
-    "nav_repo": "GitHub",
-    "label_skip": "Skip to main content",
-    "label_menu": "Menu",
-    "label_nav": "Main",
-    "label_theme": "Theme",
-    "label_theme_system": "System",
-    "label_theme_light": "Light",
-    "label_theme_dark": "Dark",
-    "footer_note": "Chezmoi-managed dotfiles for macOS, Linux, WSL and PowerShell — signed, attested and multi-shell. Documentation at doc.dotfiles.io.",
+    "favicon_url": "/assets/logo.svg",
+    "label_features": "Features",
+    "slug_features": "#jobs",
+    "label_docs": "Docs",
+    "slug_getting_started": DOCS,
+    "label_community": "Manual",
+    "slug_contribute": DOCS + "manual/",
+    "nav_extra_label": "Changelog",
+    "nav_extra_url": f"https://{REPO}/blob/main/CHANGELOG.md",
+    "label_faq": "Questions",
+    "slug_faqs": "#questions",
+    "nav_install_label": "Install",
+    "nav_install_href": "#install",
+    "nav_repo_label": ".dotfiles source code",
+    "footer_tagline": TAGLINE,
+    "label_getting_started": "Documentation",
+    "label_read_guide": "Read the documentation",
+    "label_command_reference": "Every command",
+    "slug_documentation": DOCS + "reference/UTILS/",
+    "slug_changelog": f"/{REPO}/blob/main/CHANGELOG.md",
+    "label_about": "Where it runs",
+    "slug_about": "#platforms",
+    "package_label": "Releases",
+    "package_url": f"https://{REPO}/releases/latest",
+    "migration_label": "Install guide",
+    "slug_migration": DOCS + "guides/INSTALL/",
+    "label_api_reference": "Themes",
+    "api_url": "https://doc.dotfiles.io/reference/THEMES/",
+    "label_contributing": "The manual",
+    "repo_url": f"https://{REPO}",
+    "repo_label": "Source code",
+    "label_contact": "Help",
+    "slug_contact": DOCS + "guides/TROUBLESHOOTING/",
+    "licence_href": DOCS + "manual/05-appendices/E-license/",
+    "slug_terms": DOCS + "manual/05-appendices/E-license/",
+    "label_terms": "Licence",
+    "slug_security": DOCS + "security/SECURITY/",
+    "slug_made_with": "/static-site-generator.com/",
+    "app_id": "software",
+    "app_name": ".dotfiles",
+    "app_description": TAGLINE,
+    "app_os": "macOS, Linux, Windows",
+    "app_language": "Shell",
+    "app_price_currency": "GBP",
+    "app_license": '["https://spdx.org/licenses/Apache-2.0", "https://spdx.org/licenses/MIT"]',
     "copyright": f"{COPYRIGHT_HOLDER}. {COPYRIGHT_LICENCE}",
-    # The footer prints the parts apart so it can link the author's name
-    # to the author's own site (rel="author"); the feeds keep the plain
-    # line.
-    "copyright_years": COPYRIGHT_YEARS,
+    "copyright_year": COPYRIGHT_YEARS.removeprefix("© "),
+    "copyright_holder": AUTHOR_NAME,
+    "copyright_url": AUTHOR_URL,
     "author_name": AUTHOR_NAME,
-    "copyright_licence": COPYRIGHT_LICENCE,
     "author_url": AUTHOR_URL,
+    "author_same_as": "https://github.com/sebastienrousseau",
+    "licence_note": COPYRIGHT_LICENCE,
 }
+
+THEME = ROOT / "themes/opensource/_layouts"
+OURS = ROOT / "layouts"
+SHEETS = ("dot-colours.css", "dot-docs.css")
+# What the theme's home page has and this project has not: named people and
+# sponsors, and an OpenPGP signature beside each file.
+NOT_OURS = (
+    (r'\s*<div class="os-people reveal">.*?</ul>.*?</div>', "", 1),
+    (r'\s*<section class="[^"]*" id="sponsors".*?</section>', "", 1),
+    (r'<span class="os-sig">\.sha256</span><span class="os-sig">\.asc</span>', '<span class="os-sig">.sigstore.json</span>', 3),
+    (r"(</span></span>) dist/</div>", r"\1 Release files</div>", 1),
+)
+
+
+def home_layout() -> str:
+    """The theme's home page without what this project has not."""
+    home = (THEME / "index.html").read_text(encoding="utf-8")
+    for pattern, new, times in NOT_OURS:
+        home, found = re.subn(pattern, new, home, flags=re.DOTALL)
+        if found != times:
+            raise SystemExit(f"build-site: the theme's home page changed: {pattern} is there {found} times, not {times}")
+    return home
+
+
+def layouts(out: Path) -> None:
+    """The theme as published, then ours: icons, colours and the home page."""
+    shutil.copytree(THEME, out)
+    shutil.copytree(OURS, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*SHEETS))
+    with (out / "styles.css").open("a", encoding="utf-8") as sheet:
+        for name in SHEETS:
+            sheet.write("\n" + (OURS / name).read_text(encoding="utf-8"))
+    (out / "home.html").write_text(home_layout(), encoding="utf-8")
+
 
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 HREF = re.compile(r'(?:href|src)="([^"]+)"')
@@ -84,7 +153,7 @@ ALLOWED_EXTERNAL = (
     "https://static-site-generator.com/",
     "https://themes.static-site-generator.com/",
     "https://skeletonic.com/",
-    "https://docs.github.com/",
+    "https://www.cloudflare.com/privacypolicy/",
     "https://dotfiles.io/",
     AUTHOR_URL,
 )
@@ -104,13 +173,27 @@ def parse_front(text: str) -> tuple[dict, str]:
     return fields, text[m.end():]
 
 
+QUESTION = re.compile(r'<details class="faq-item"><summary>(.*?)</summary><div class="faq-answer">(.*?)</div></details>', re.DOTALL)
+
+
+def questions(body: str) -> str:
+    """The questions of a page as structured data, from the page's own words."""
+    asked = [[html.unescape(re.sub(r"<[^>]+>", "", part)) for part in found] for found in QUESTION.findall(body)]
+    if not asked:
+        return ""
+    entries = [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in asked]
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "@id": f"{SITE_URL}#questions", "mainEntity": entries}
+    text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return f'\n<script type="application/ld+json">{text}</script>\n'
+
+
 def prepare(content_out: Path) -> None:
     for src in sorted((ROOT / "content").glob("*.md")):
         fields, body = parse_front(src.read_text(encoding="utf-8"))
         merged = {**SITE, **fields}
         merged.setdefault("headline", merged.get("title", ""))
         front = "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in merged.items())
-        (content_out / src.name).write_text(f"---\n{front}---\n{body}", encoding="utf-8")
+        (content_out / src.name).write_text(f"---\n{front}---\n{body}{questions(body)}", encoding="utf-8")
 
 
 SRI = re.compile(r'(?:href|src)="/([^"]+)" integrity="sha(256|384|512)-([^"]+)"')
@@ -130,7 +213,9 @@ def check(site: Path) -> list[str]:
         for ref in HREF.findall(page.read_text(encoding="utf-8")):
             if ref.startswith(("#", "mailto:", "data:")):
                 continue
-            if ref.startswith(("http://", "https://", "//")):
+            if ref.startswith("//"):
+                ref = "https:" + ref
+            if ref.startswith(("http://", "https://")):
                 if not ref.startswith(ALLOWED_EXTERNAL):
                     problems.append(f"{rel}: unexpected external reference {ref}")
                 continue
@@ -256,11 +341,11 @@ def write_config(work: Path) -> Path:
     config.write_text(
         f'site_name = ".dotfiles"\n'
         f'site_title = ".dotfiles"\n'
-        f'site_description = "{SITE["footer_note"]}"\n'
+        f'site_description = "{TAGLINE}"\n'
         f'base_url = "{SITE_URL}"\n'
         f'language = "en-GB"\n'
         f'content_dir = "{work / "content"}"\n'
-        f'template_dir = "{ROOT / "_layouts"}"\n'
+        f'template_dir = "{work / "layouts"}"\n'
         f'output_dir = "{work / "out"}"\n',
         encoding="utf-8",
     )
@@ -294,7 +379,7 @@ def name_sbom(out: Path) -> list[str]:
 
 def finish(out: Path) -> list[str]:
     """Post-process ssg's output in place and return what the checks find."""
-    shutil.copy2(ROOT / "_layouts" / "favicon.ico", out / "favicon.ico")
+    shutil.copy2(OURS / "favicon.ico", out / "favicon.ico")
     # Build-only files ssg leaves in its output, and the CNAME it writes
     # (only GitHub Pages read it).
     for extra in (".meta", ".ssg", ".ssg-cache", ".ssg-plugin-cache.json", "CNAME"):
@@ -305,7 +390,7 @@ def finish(out: Path) -> list[str]:
             path.unlink()
     search_engine_files(out)
     # ssg injects a code-highlighting sheet whose colours follow
-    # prefers-color-scheme rather than Lucid's theme toggle; Lucid styles
+    # prefers-color-scheme rather than the theme's toggle; the theme styles
     # code itself, so drop it as the doc.dotfiles.io build does.
     for css in out.glob("highlight*.css"):
         css.unlink()
@@ -314,7 +399,13 @@ def finish(out: Path) -> list[str]:
         stripped = re.sub(r'\s*<link rel="stylesheet" href="/highlight\.css">', "", text)
         if stripped != text:
             page.write_text(stripped, encoding="utf-8")
-    return name_sbom(out) + check(out) + check_seo(out)
+    return name_sbom(out) + check(out) + check_seo(out) + check_pages(out)
+
+
+def check_pages(out: Path) -> list[str]:
+    """What scripts/check-pages.py finds: titles, headings, data, images."""
+    judged = subprocess.run([sys.executable, ROOT / "scripts/check-pages.py", out], capture_output=True, text=True, check=False)
+    return judged.stderr.splitlines() if judged.returncode else []
 
 
 def main() -> int:
@@ -331,6 +422,7 @@ def main() -> int:
         work_p = Path(work)
         (work_p / "content").mkdir()
         prepare(work_p / "content")
+        layouts(work_p / "layouts")
         subprocess.run([ssg, "build", "-f", str(write_config(work_p)), "--quiet"], check=True)
         problems = finish(work_p / "out")
         for p in problems:

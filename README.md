@@ -9,10 +9,12 @@ repository's `docs/`.
 ## Build
 
 The site is built with [ssg](https://static-site-generator.com/) 0.0.63 or
-later and the Lucid theme in `_layouts/`, the same theme as
-[doc.dotfiles.io](https://doc.dotfiles.io/) (its source is
-`docs/site/themes/lucid` in the dotfiles repository; only `header.html` and
-`index.html` differ).
+later and its Opensource theme, as [doc.dotfiles.io](https://doc.dotfiles.io/).
+`themes/opensource` is byte for byte that of
+[ssg-themes.github.io](https://github.com/sebastienrousseau/ssg-themes.github.io)
+at commit `d485e31`; the build lays `layouts/` over a copy of it. The
+stylesheets there come from the dotfiles repository, where `make colours`
+writes them.
 
 ```bash
 cargo install ssg --locked   # or put an ssg release binary on PATH
@@ -41,8 +43,10 @@ and a pull request dry-runs both. A missing path gets `/404.html` with a
 | Path | Contents |
 |------|----------|
 | `content/` | Page sources: home, privacy, accessibility, 404 |
-| `_layouts/` | The Lucid theme shared with doc.dotfiles.io, plus this site's header and home layout |
+| `themes/opensource/` | The theme, as published |
+| `layouts/` | Our colours, terminal mark and icons |
 | `scripts/build-site.py` | Build and checks (Python standard library only) |
+| `scripts/check-pages.py` | What a page needs for readers and search engines; the same file as in [dotfiles](https://github.com/sebastienrousseau/dotfiles/blob/main/docs/site/PUBLISHING.md) |
 | `worker/` | Workers config and the `/404` status handler |
 
 ## Licence

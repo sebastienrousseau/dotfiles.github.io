@@ -1,6 +1,6 @@
 name: Site
 
-# Builds dotfiles.io with ssg and the Lucid theme shared with doc.dotfiles.io
+# Builds dotfiles.io with ssg and the Opensource theme, as doc.dotfiles.io
 # (scripts/build-site.py: every internal link resolves and no page loads a
 # third-party origin), validates the HTML, and serves it from Cloudflare
 # Workers static assets (worker/wrangler.jsonc): main deploys production on
@@ -47,22 +47,35 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/ssg" ssg
           echo "$RUNNER_TEMP/ssg" >>"$GITHUB_PATH"
 
-      - name: Shared theme matches doc.dotfiles.io
-        # dotfiles.io and doc.dotfiles.io use one Lucid theme. Every file
-        # except header.html and index.html must equal the copy in the
-        # dotfiles repository (docs/site/themes/lucid/_layouts on main).
+      - name: The theme is as published
+        # themes/opensource is byte for byte that of ssg-themes.github.io at
+        # this commit. A change to it belongs there.
+        env:
+          THEME_COMMIT: d485e31
         run: |
           set -euo pipefail
-          src=https://raw.githubusercontent.com/sebastienrousseau/dotfiles/main/docs/site/themes/lucid/_layouts
-          drift=0
-          for f in base.html footer.html page.html 404.html main.js styles.css skeletonic.min.css theme-init.js assets/logo.svg; do
-            curl --proto '=https' --tlsv1.2 -fsSL "$src/$f" -o "$RUNNER_TEMP/theme-file"
-            if ! cmp -s "$RUNNER_TEMP/theme-file" "_layouts/$f"; then
-              echo "::error file=_layouts/$f::differs from the doc.dotfiles.io theme; copy it from the dotfiles repository"
-              drift=1
-            fi
-          done
-          exit "$drift"
+          git clone --quiet https://github.com/sebastienrousseau/ssg-themes.github.io "$RUNNER_TEMP/themes"
+          git -C "$RUNNER_TEMP/themes" checkout --quiet "$THEME_COMMIT"
+          diff -r "$RUNNER_TEMP/themes/themes/opensource/_layouts" themes/opensource/_layouts
+
+      - name: The colours and the page check are those of doc.dotfiles.io
+        # layouts/*.css and scripts/check-pages.py are made in the dotfiles repository. Until its main
+        # has them (0.2.583), there is nothing to compare with.
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/sebastienrousseau/dotfiles/main
+          while read -r f mine; do
+            code="$(curl --proto '=https' --tlsv1.2 -sSL -o "$RUNNER_TEMP/theirs" -w '%{http_code}' "$src/$f")"
+            case "$code" in
+              200) cmp "$RUNNER_TEMP/theirs" "$mine" ;;
+              404) echo "::notice::dotfiles has no $f on main yet" ;;
+              *) echo "::error::$src/$f answered $code"; exit 1 ;;
+            esac
+          done <<'FILES'
+          docs/site/layouts/dot-colours.css layouts/dot-colours.css
+          docs/site/layouts/dot-docs.css layouts/dot-docs.css
+          tools/docs/check-pages.py scripts/check-pages.py
+          FILES
 
       - name: Build the site and check links and origins
         # python3 (standard library only) is preinstalled on the runner.
