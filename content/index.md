@@ -1,34 +1,99 @@
 ---
-layout: index
-title: ".dotfiles — one configuration for every shell, signed and verifiable"
-description: "Chezmoi-managed dotfiles for macOS, Linux, WSL and PowerShell: one configuration across bash, zsh, fish and nushell, a dot CLI, light and dark themes, and releases you can verify."
-hero_tag: "v0.2.581"
-hero_tagline: "Apache-2.0 OR MIT"
+layout: "home"
+title: ".dotfiles: one configuration for every shell, signed and verifiable"
+description: "Dotfiles for macOS, Linux, WSL and PowerShell: one configuration across bash, zsh, fish and nushell, a dot command, light and dark themes, and releases you can verify."
 headline: "One configuration for every shell"
-lead: "Chezmoi-managed dotfiles for macOS, Linux and WSL, with PowerShell parity. The same aliases, prompt and tools across bash, zsh, fish and nushell, driven by one dot command and installed from releases you can verify."
-cta_primary: "Install"
-cta_secondary: "Read the docs"
+lead: "The same aliases, prompt and tools in bash, zsh, fish and nushell, on macOS, Linux, WSL and PowerShell. One dot command runs it, and you can verify every release."
+hero_download_label: "Install .dotfiles"
+hero_download_href: "#install"
+repo_cta_label: "View the source"
+install_caption: "Or get the dot command with Homebrew, on macOS or Linux"
+install_command: "brew install sebastienrousseau/tap/dot"
+install_more_label: "The checked installer, Windows and other ways"
+install_more_href: "/doc.dotfiles.io/manual/02-tutorials/07-install-methods/"
+licence_name: "Apache-2.0 OR MIT"
+hero_badge_3_key: "Shells"
+hero_badge_3_value: "bash, zsh, fish, nushell"
+hero_badge_4_key: "Runs on"
+hero_badge_4_value: "macOS, Linux, WSL, Windows"
+jobs_title: "Set it up, keep it healthy, trust it"
+jobs_lead: "Three things you do with the dot command, on every computer you own."
+job_1_verb: "Set up"
+job_1_title: "Describe a computer once"
+job_1_text: "Pick the laptop, minimal or server profile, then turn single features on or off. The same repository suits a workstation and a headless box."
+job_1_code: "dot config diff"
+job_1_href: "/doc.dotfiles.io/reference/PROFILES/"
+job_1_link: "How profiles work"
+example_file: "Your settings"
+example_code: "[data]\nprofile = \"laptop\"\ntheme = \"tahoe-dark\"\ndefault_shell = \"fish\""
+job_2_verb: "Check"
+job_2_title: "See what is wrong, then repair it"
+job_2_text: "The doctor looks at your shells, your tools and your setup, and names each problem. A second command repairs what it can."
+job_2_code: "dot doctor fix"
+job_2_href: "/doc.dotfiles.io/guides/TROUBLESHOOTING/"
+job_2_link: "How to fix a problem"
+demo_command: "dot doctor"
+demo_output: "Dotfiles Core\n✓ Chezmoi installed          OK\n✓ Git user configured        OK\n\nShell Environment\n✓ Active shell               OK\n✓ Starship prompt            OK"
+demo_caption: "From the report on a healthy computer."
+job_3_verb: "Trust"
+job_3_title: "Install only what was released"
+job_3_text: "Every release has checksums, Sigstore signatures and a list of its parts. An update never overwrites changes you have not committed, and you can roll back."
+job_3_code: "dot doctor rollback"
+job_3_href: "/doc.dotfiles.io/security/VERIFY_RELEASE/"
+job_3_link: "How to verify a release"
+platforms_title: "Download"
+platforms_lead: "One command and one configuration on each system."
+platform_1_name: "macOS"
+platform_1_detail: "macOS 14 or later, on Apple Silicon and Intel. The same installer runs on Linux."
+platform_1_install: "dotfiles-install-0.2.581.sh"
+platform_2_name: "Linux and WSL"
+platform_2_detail: "The dot command as a package for Debian and Ubuntu. There is an .rpm too."
+platform_2_install: "dotfiles-cli_0.2.581_all.deb"
+platform_3_name: "Windows"
+platform_3_detail: "PowerShell 7.5 or later has its own dot command and aliases. WSL2 gives you everything."
+platform_3_install: "dot-0.2.581.zip"
+platforms_note: "Each file has a Sigstore bundle beside it, and ALL_SHA256SUMS lists every checksum."
+release_date: "2026-12-30"
+release_date_label: "30 December 2026"
+release_1: "Fixed: Enter means No wherever No is the default, also with gum installed."
+release_2: "Fixed: dot config uninstall keeps a checkout that holds anything found only there."
+release_3: "Changed: commands that ask before a change share one question, and no answer is never a yes."
+docs_title: "Documentation"
+docs_lead: "Follow a guide, look a command up, or read the manual from the start."
+doc_1_kind: "Guide"
+doc_1_title: "Install"
+doc_1_text: "Set up macOS, Linux or WSL, with the installer checked first."
+doc_1_href: "/doc.dotfiles.io/guides/INSTALL/"
+doc_2_kind: "Reference"
+doc_2_title: "Commands"
+doc_2_text: "Every dot command and its options."
+doc_2_href: "/doc.dotfiles.io/reference/UTILS/"
+doc_3_kind: "Guide"
+doc_3_title: "AI tools"
+doc_3_text: "Run your coding agents side by side. All of it is opt-in."
+doc_3_href: "/doc.dotfiles.io/AI/"
+doc_4_kind: "Manual"
+doc_4_title: "The manual"
+doc_4_text: "Concepts, tutorials, reference and recipes, on the web, as PDF and as EPUB."
+doc_4_href: "/doc.dotfiles.io/manual/"
+community_title: "Built in the open"
+community_lead: "Bug reports, corrections and code are welcome."
+community_1_label: "Read the contributing guide"
+community_1_href: "/github.com/sebastienrousseau/dotfiles/blob/main/CONTRIBUTING.md"
+community_2_label: "Report a problem"
+community_2_href: "/github.com/sebastienrousseau/dotfiles/issues"
+community_3_label: "Read the release notes"
+community_3_href: "/github.com/sebastienrousseau/dotfiles/releases"
+closing_title: "One command away."
+closing_lead: "Free and open source, under Apache-2.0 or MIT."
 ---
 
-<section id="features" class="band band-soft" aria-labelledby="features-h">
-  <div class="lu-shell">
-    <h2 id="features-h" class="band-h">What you get</h2>
-    <p class="band-lead">Everything is chezmoi-managed and switched by feature flags and profiles in one data file.</p>
-    <ul class="cards">
-      <li class="card"><h3 class="card-h">Four shells, one configuration</h3><p>Bash, zsh, fish and nushell share the same aliases, functions and prompt. Fish is the default login shell; switch with one setting.</p></li>
-      <li class="card"><h3 class="card-h">The dot command</h3><p>More than 180 commands for the whole lifecycle: <code>dot sync</code>, <code>dot doctor</code>, <code>dot doctor fix</code>, <code>dot doctor rollback</code>, <code>dot secret set</code> and more.</p></li>
-      <li class="card"><h3 class="card-h">Themes that follow the system</h3><p>148 palette families, each in light and dark. In auto mode the terminal, editor and prompt follow your operating system's appearance.</p></li>
-      <li class="card"><h3 class="card-h">Ready for AI coding tools</h3><p><code>dot ai list</code> shows the terminal AI coding assistants on the machine, and <code>dot ai install</code> adds more. Everything AI-related is opt-in, and telemetry is off by default.</p></li>
-      <li class="card"><h3 class="card-h">Profiles and feature flags</h3><p>Pick <code>laptop</code>, <code>minimal</code> or <code>server</code>, then turn individual features on or off. The same repository suits a workstation and a headless box.</p></li>
-      <li class="card"><h3 class="card-h">Secrets kept out of the repository</h3><p><code>dot secret</code> stores them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store, never in plain text in your dotfiles.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section id="install" class="band" aria-labelledby="install-h">
-  <div class="lu-shell">
-    <h2 id="install-h" class="band-h">Install</h2>
-    <p class="band-lead">Download the installer for the latest release, check it against its SHA-256, then run it. You need <code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p>
+<section class="os-band" id="install" aria-labelledby="install-h">
+<div class="container">
+<header class="os-head"><h2 id="install-h">Install, with every step checked</h2><p class="lead">Download the installer for the latest release, check it against its SHA-256, then run it. You need <code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p></header>
+<figure class="os-panel os-panel-term">
+<figcaption class="os-panel-bar"><span class="os-dots" aria-hidden="true"><span></span><span></span><span></span></span> Install v0.2.581</figcaption>
+<pre tabindex="0"><code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p>
     <div class="snippet">
       <p class="snippet-h" id="install-cap">Install v0.2.581</p>
       <pre class="snippet-body" tabindex="0" role="group" aria-labelledby="install-cap"><code>r=https://github.com/sebastienrousseau/dotfiles/releases/download
@@ -36,17 +101,16 @@ curl -fsSL -o install.sh "$r/v0.2.581/dotfiles-install-0.2.581.sh"
 sum=f5645414860fa3ee4486b8c92f7d020754beaedb74e4396b0bd89270b52609e5
 echo "$sum  install.sh" | shasum -a 256 -c - &amp;&amp; bash install.sh
 dot doctor    &#35; then check the machine</code></pre>
-    </div>
-    <p class="band-lead">The installer fetches a checksum-verified chezmoi, clones the release to <code>~/.dotfiles</code>, applies it and puts <code>dot</code> on your <code>PATH</code>. Homebrew, Scoop, AUR, npm and Nix routes are in the <a href="https://doc.dotfiles.io/guides/INSTALL/">install guide</a>.</p>
-  </div>
+</figure>
+<div class="prose"><p>The installer fetches a checksum-verified chezmoi, clones the release to <code>~/.dotfiles</code>, applies it and puts <code>dot</code> on your <code>PATH</code>. Homebrew, Scoop, AUR, npm and Nix routes are in the <a href="https://doc.dotfiles.io/guides/INSTALL/">install guide</a>.</p></div>
+</div>
 </section>
 
-<section id="platforms" class="band band-soft" aria-labelledby="platforms-h">
-  <div class="lu-shell">
-    <h2 id="platforms-h" class="band-h">Where it runs</h2>
-    <p class="band-lead">From the <a href="https://doc.dotfiles.io/reference/SUPPORT_MATRIX/">support matrix</a>.</p>
-    <div class="prose">
-      <h3>Operating systems</h3>
+<section class="os-band os-band-soft" id="platforms" aria-labelledby="platforms-h">
+<div class="container prose">
+<h2 id="platforms-h">Where it runs</h2>
+<p>From the <a href="https://doc.dotfiles.io/reference/SUPPORT_MATRIX/">support matrix</a>.</p>
+<h3>Operating systems</h3>
       <div class="table-wrap" tabindex="0" role="group" aria-label="Operating systems">
         <table>
           <thead><tr><th scope="col">System</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Status</th></tr></thead>
@@ -74,41 +138,20 @@ dot doctor    &#35; then check the machine</code></pre>
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
+</div>
 </section>
 
-<section id="security" class="band" aria-labelledby="security-h">
-  <div class="lu-shell">
-    <h2 id="security-h" class="band-h">Verify what you install</h2>
-    <p class="band-lead">Every release ships the evidence to check it. The <a href="https://doc.dotfiles.io/security/VERIFY_RELEASE/">release verification guide</a> walks through each step.</p>
-    <ul class="cards">
-      <li class="card"><h3 class="card-h">Checksums</h3><p>The installer and every archive have a published SHA-256. The install command above refuses to run a file that does not match.</p></li>
-      <li class="card"><h3 class="card-h">Provenance and signatures</h3><p>The <code>dot</code> CLI archives carry SLSA provenance signed by the release workflow, and Sigstore bundles cover the installer and archives. Check provenance with <code>gh attestation verify dot-0.2.581.tar.gz --repo sebastienrousseau/dotfiles</code>.</p></li>
-      <li class="card"><h3 class="card-h">SBOMs and signed commits</h3><p>Each release attaches SPDX and CycloneDX software bills of materials. Commits are signed and carry a Developer Certificate of Origin sign-off; CI rejects a change without one.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section id="faq" class="band band-soft" aria-labelledby="faq-h">
-  <div class="lu-shell">
-    <h2 id="faq-h" class="band-h">Questions</h2>
-    <div class="prose">
-      <h3>Where is the documentation?</h3>
-      <p>At <a href="https://doc.dotfiles.io/">doc.dotfiles.io</a>: guides, the <code>dot</code> command reference, architecture and security, and <a href="https://doc.dotfiles.io/manual/">the manual</a>.</p>
-      <h3>Which shell do I get?</h3>
-      <p>Fish is the default login shell. Set <code>default_shell</code> to <code>zsh</code>, <code>fish</code> or <code>nu</code>; bash is configured either way.</p>
-      <h3>Does it work on Windows?</h3>
-      <p>Through WSL2, and natively in PowerShell 7.5 or later, which has its own <code>dot</code> and aliases. It is also packaged for Scoop.</p>
-      <h3>Where do secrets go?</h3>
-      <p>Outside the repository. <code>dot secret</code> keeps them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store.</p>
-      <h3>Does it collect data?</h3>
-      <p>No. Telemetry is disabled by default, and this website loads nothing from a third party.</p>
-      <h3>How do I remove it?</h3>
-      <p><code>dot config uninstall</code> removes what it installed, after asking you to confirm.</p>
-      <h3>What licence is it under?</h3>
-      <p>Apache-2.0 or MIT, at your choice.</p>
-    </div>
-    <p class="band-cta"><a class="btn btn-primary" href="#install">Install .dotfiles</a> <a class="btn btn-quiet" href="https://doc.dotfiles.io/">Read the docs</a></p>
-  </div>
+<section class="faq band" id="questions" aria-labelledby="questions-heading">
+<div class="container">
+<h2 id="questions-heading" class="faq-title">Questions</h2>
+<div class="faq-list">
+<details class="faq-item"><summary>Where is the documentation?</summary><div class="faq-answer"><p>At <a href="https://doc.dotfiles.io/">doc.dotfiles.io</a>: guides, the <code>dot</code> command reference, architecture and security, and <a href="https://doc.dotfiles.io/manual/">the manual</a>.</p></div></details>
+<details class="faq-item"><summary>Which shell do I get?</summary><div class="faq-answer"><p>Fish is the default login shell. Set <code>default_shell</code> to <code>zsh</code>, <code>fish</code> or <code>nu</code>; bash is configured either way.</p></div></details>
+<details class="faq-item"><summary>Does it work on Windows?</summary><div class="faq-answer"><p>Through WSL2, and natively in PowerShell 7.5 or later, which has its own <code>dot</code> and aliases. It is also packaged for Scoop.</p></div></details>
+<details class="faq-item"><summary>Where do secrets go?</summary><div class="faq-answer"><p>Outside the repository. <code>dot secret</code> keeps them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store.</p></div></details>
+<details class="faq-item"><summary>Does it collect data?</summary><div class="faq-answer"><p>No. Telemetry is disabled by default, and this website loads nothing from a third party.</p></div></details>
+<details class="faq-item"><summary>How do I remove it?</summary><div class="faq-answer"><p><code>dot config uninstall</code> removes what it installed, after asking you to confirm.</p></div></details>
+<details class="faq-item"><summary>What licence is it under?</summary><div class="faq-answer"><p>Apache-2.0 or MIT, at your choice.</p></div></details>
+</div>
+</div>
 </section>
