@@ -19,6 +19,7 @@ import argparse
 import base64
 import functools
 import hashlib
+import html
 import http.server
 import json
 import os
@@ -172,13 +173,27 @@ def parse_front(text: str) -> tuple[dict, str]:
     return fields, text[m.end():]
 
 
+QUESTION = re.compile(r'<details class="faq-item"><summary>(.*?)</summary><div class="faq-answer">(.*?)</div></details>', re.DOTALL)
+
+
+def questions(body: str) -> str:
+    """The questions of a page as structured data, from the page's own words."""
+    asked = [[html.unescape(re.sub(r"<[^>]+>", "", part)) for part in found] for found in QUESTION.findall(body)]
+    if not asked:
+        return ""
+    entries = [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in asked]
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "@id": f"{SITE_URL}#questions", "mainEntity": entries}
+    text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return f'\n<script type="application/ld+json">{text}</script>\n'
+
+
 def prepare(content_out: Path) -> None:
     for src in sorted((ROOT / "content").glob("*.md")):
         fields, body = parse_front(src.read_text(encoding="utf-8"))
         merged = {**SITE, **fields}
         merged.setdefault("headline", merged.get("title", ""))
         front = "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in merged.items())
-        (content_out / src.name).write_text(f"---\n{front}---\n{body}", encoding="utf-8")
+        (content_out / src.name).write_text(f"---\n{front}---\n{body}{questions(body)}", encoding="utf-8")
 
 
 SRI = re.compile(r'(?:href|src)="/([^"]+)" integrity="sha(256|384|512)-([^"]+)"')
@@ -384,7 +399,13 @@ def finish(out: Path) -> list[str]:
         stripped = re.sub(r'\s*<link rel="stylesheet" href="/highlight\.css">', "", text)
         if stripped != text:
             page.write_text(stripped, encoding="utf-8")
-    return name_sbom(out) + check(out) + check_seo(out)
+    return name_sbom(out) + check(out) + check_seo(out) + check_pages(out)
+
+
+def check_pages(out: Path) -> list[str]:
+    """What scripts/check-pages.py finds: titles, headings, data, images."""
+    judged = subprocess.run([sys.executable, ROOT / "scripts/check-pages.py", out], capture_output=True, text=True, check=False)
+    return judged.stderr.splitlines() if judged.returncode else []
 
 
 def main() -> int:

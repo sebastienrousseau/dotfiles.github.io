@@ -1,7 +1,8 @@
 ---
 layout: page
-title: "Accessibility"
-description: "The accessibility of dotfiles.io."
+title: "Accessibility — .dotfiles"
+description: "How dotfiles.io and doc.dotfiles.io stay readable: text at 7:1 contrast in light and dark, pages that work without scripts, and where to report a barrier."
+crumb_label: "Accessibility"
 eyebrow: ".dotfiles"
 headline: "Accessibility"
 lead: "dotfiles.io and doc.dotfiles.io share one theme built to WCAG 2.2 AAA contrast."

@@ -1,7 +1,8 @@
 ---
 layout: page
-title: "Privacy"
-description: "What dotfiles.io collects: nothing."
+title: "Privacy — .dotfiles"
+description: "dotfiles.io collects nothing about you: no cookies, no analytics and no third-party files. What its host, Cloudflare, may log is explained here."
+crumb_label: "Privacy"
 headline: "Privacy"
 eyebrow: ".dotfiles"
 lead: "dotfiles.io collects nothing about you."

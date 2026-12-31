@@ -46,6 +46,7 @@ and a pull request dry-runs both. A missing path gets `/404.html` with a
 | `themes/opensource/` | The theme, as published |
 | `layouts/` | Our colours, terminal mark and icons |
 | `scripts/build-site.py` | Build and checks (Python standard library only) |
+| `scripts/check-pages.py` | What a page needs for readers and search engines; the same file as in [dotfiles](https://github.com/sebastienrousseau/dotfiles/blob/main/docs/site/PUBLISHING.md) |
 | `worker/` | Workers config and the `/404` status handler |
 
 ## Licence

@@ -1,7 +1,7 @@
 ---
 layout: "home"
-title: ".dotfiles: one configuration for every shell, signed and verifiable"
-description: "Dotfiles for macOS, Linux, WSL and PowerShell: one configuration across bash, zsh, fish and nushell, a dot command, light and dark themes, and releases you can verify."
+title: ".dotfiles: one signed configuration for every shell"
+description: "Dotfiles for macOS, Linux, WSL and PowerShell: one configuration across bash, zsh, fish and nushell, a dot command, and releases you can verify."
 headline: "One configuration for every shell"
 lead: "The same aliases, prompt and tools in bash, zsh, fish and nushell, on macOS, Linux, WSL and PowerShell. One dot command runs it, and you can verify every release."
 hero_download_label: "Install .dotfiles"
@@ -93,10 +93,7 @@ closing_lead: "Free and open source, under Apache-2.0 or MIT."
 <header class="os-head"><h2 id="install-h">Install, with every step checked</h2><p class="lead">Download the installer for the latest release, check it against its SHA-256, then run it. You need <code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p></header>
 <figure class="os-panel os-panel-term">
 <figcaption class="os-panel-bar"><span class="os-dots" aria-hidden="true"><span></span><span></span><span></span></span> Install v0.2.581</figcaption>
-<pre tabindex="0"><code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p>
-    <div class="snippet">
-      <p class="snippet-h" id="install-cap">Install v0.2.581</p>
-      <pre class="snippet-body" tabindex="0" role="group" aria-labelledby="install-cap"><code>r=https://github.com/sebastienrousseau/dotfiles/releases/download
+<pre tabindex="0"><code>r=https://github.com/sebastienrousseau/dotfiles/releases/download
 curl -fsSL -o install.sh "$r/v0.2.581/dotfiles-install-0.2.581.sh"
 sum=f5645414860fa3ee4486b8c92f7d020754beaedb74e4396b0bd89270b52609e5
 echo "$sum  install.sh" | shasum -a 256 -c - &amp;&amp; bash install.sh
@@ -148,6 +145,7 @@ dot doctor    &#35; then check the machine</code></pre>
 <details class="faq-item"><summary>Where is the documentation?</summary><div class="faq-answer"><p>At <a href="https://doc.dotfiles.io/">doc.dotfiles.io</a>: guides, the <code>dot</code> command reference, architecture and security, and <a href="https://doc.dotfiles.io/manual/">the manual</a>.</p></div></details>
 <details class="faq-item"><summary>Which shell do I get?</summary><div class="faq-answer"><p>Fish is the default login shell. Set <code>default_shell</code> to <code>zsh</code>, <code>fish</code> or <code>nu</code>; bash is configured either way.</p></div></details>
 <details class="faq-item"><summary>Does it work on Windows?</summary><div class="faq-answer"><p>Through WSL2, and natively in PowerShell 7.5 or later, which has its own <code>dot</code> and aliases. It is also packaged for Scoop.</p></div></details>
+<details class="faq-item"><summary>Who makes it, and how?</summary><div class="faq-answer"><p><a href="https://sebastienrousseau.com/about/" rel="author">Sebastien Rousseau</a> writes, signs and releases it, and is its only <a href="https://doc.dotfiles.io/MAINTAINERS/">maintainer</a>. AI tools help to draft the code and these pages; a commit made that way says so, and automated checks run on every change before he merges it.</p></div></details>
 <details class="faq-item"><summary>Where do secrets go?</summary><div class="faq-answer"><p>Outside the repository. <code>dot secret</code> keeps them in the macOS Keychain, <code>pass</code>, or an age-encrypted local store.</p></div></details>
 <details class="faq-item"><summary>Does it collect data?</summary><div class="faq-answer"><p>No. Telemetry is disabled by default, and this website loads nothing from a third party.</p></div></details>
 <details class="faq-item"><summary>How do I remove it?</summary><div class="faq-answer"><p><code>dot config uninstall</code> removes what it installed, after asking you to confirm.</p></div></details>
