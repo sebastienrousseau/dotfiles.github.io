@@ -45,19 +45,19 @@ platforms_title: "Download"
 platforms_lead: "One command and one configuration on each system."
 platform_1_name: "macOS"
 platform_1_detail: "macOS 14 or later, on Apple Silicon and Intel. The same installer runs on Linux."
-platform_1_install: "dotfiles-install-0.2.582.sh"
+platform_1_install: "dotfiles-install-0.2.583.sh"
 platform_2_name: "Linux and WSL"
 platform_2_detail: "The dot command as a package for Debian and Ubuntu. There is an .rpm too."
-platform_2_install: "dotfiles-cli_0.2.582_all.deb"
+platform_2_install: "dotfiles-cli_0.2.583_all.deb"
 platform_3_name: "Windows"
 platform_3_detail: "PowerShell 7.5 or later has its own dot command and aliases. WSL2 gives you everything."
-platform_3_install: "dot-0.2.582.zip"
+platform_3_install: "dot-0.2.583.zip"
 platforms_note: "Each file has a Sigstore bundle beside it, and ALL_SHA256SUMS lists every checksum."
-release_date: "2026-12-31"
-release_date_label: "31 December 2026"
-release_1: "Security: update if you use the dot ai screen of 0.2.581, where a misled agent could leave its sandbox."
-release_2: "Added: AI agents go on when the window closes or an SSH connection breaks off."
-release_3: "Changed: SSH is post-quantum only, and refuses a server that is not."
+release_date: "2027-01-01"
+release_date_label: "1 January 2027"
+release_1: "Fixed: a rollback no longer asks a paid AI without your word."
+release_2: "Added: dot top shows the computer and your AI agents live, on Linux and macOS."
+release_3: "Changed: dot-ai, dot-ui, dot-mcp and dot-policy have repositories of their own."
 docs_title: "Documentation"
 docs_lead: "Follow a guide, look a command up, or read the manual from the start."
 doc_1_kind: "Guide"
@@ -92,10 +92,10 @@ closing_lead: "Free and open source, under Apache-2.0 or MIT."
 <div class="container">
 <header class="os-head"><h2 id="install-h">Install, with every step checked</h2><p class="lead">Download the installer for the latest release, check it against its SHA-256, then run it. You need <code>git</code> and <code>curl</code>; on Linux without <code>shasum</code>, use <code>sha256sum -c -</code> for the check.</p></header>
 <figure class="os-panel os-panel-term">
-<figcaption class="os-panel-bar"><span class="os-dots" aria-hidden="true"><span></span><span></span><span></span></span> Install v0.2.582</figcaption>
+<figcaption class="os-panel-bar"><span class="os-dots" aria-hidden="true"><span></span><span></span><span></span></span> Install v0.2.583</figcaption>
 <pre tabindex="0"><code>r=https://github.com/sebastienrousseau/dotfiles/releases/download
-curl -fsSL -o install.sh "$r/v0.2.582/dotfiles-install-0.2.582.sh"
-sum=907b2b2b721b2483b9f57d6e944e2eeb9b8a7dd88034dcb98205be3e65c2d435
+curl -fsSL -o install.sh "$r/v0.2.583/dotfiles-install-0.2.583.sh"
+sum=c760c3c38a2745095a0b0bf28b256280aac9677c721aab43cf06c81d92fdec8a
 echo "$sum  install.sh" | shasum -a 256 -c - &amp;&amp; bash install.sh
 dot doctor    &#35; then check the machine</code></pre>
 </figure>
